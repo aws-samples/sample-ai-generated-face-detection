@@ -21,7 +21,7 @@ CloudFront distribution domain as a stack output after deploy).
 - **Image generation half** (Nova Canvas, Titan v2, `POST /api/generate`, DWT watermarking, C2PA manifest signing) — fully decommissioned 2026-05-06 (Req 22). Check git history before the teardown commit if you need it.
 - **C2PA verification in the live cascade** — removed 2026-05-13 (face-swap detection rework, TASK 6). The `c2pa_check` MCP tool was deleted; `src/provenance.py` is now a stub kept only so the legacy SageMaker code path doesn't crash on import. The KMS asymmetric key is retained for historical use; signing (`kms:Sign`) was already removed from all IAM. The face-forensics check (Rekognition `DetectFaces` gate + AIGC SageMaker endpoint) replaced C2PA as the primary "is this a manipulated photo" signal.
 
-## Quick layout
+## Project layout
 
 ```
 .
