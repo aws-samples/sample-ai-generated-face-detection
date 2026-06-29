@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets / local config
+.env
+.env.local
+.git-filter-replacements.txt
+
+# CDK
+infrastructure/cdk.out/
+cdk.out/
+infrastructure/node_modules/
+cdk.context.json
+
+# Build artefacts
+build/
+dist/
+
+# Deployment state (CFN outputs / synth-time artefacts with account-specific ARNs)
+deployment-state/
+
+# Office lock files (e.g. PowerPoint open-file marker)
+~$*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
+!.vscode/settings.json
+
+# Logs
+*.log
+
+# Test artefacts
+.hypothesis/
+.pytest_cache/
+.coverage
+coverage.xml

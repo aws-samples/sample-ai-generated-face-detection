@@ -1,0 +1,208 @@
+/* Force dark background even if styles.css is delayed/cached.
+   Using the same palette as the main app. */
+html, body { background: #07090d; }
+body.login-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: #07090d;
+  color: #eef1f6;
+  color-scheme: dark;
+}
+
+.login-main {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.login-card {
+  padding: 2.25rem 1.75rem 1.75rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(99,102,241,.45), rgba(139,92,246,.3), rgba(6,182,212,.45));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  opacity: .7;
+}
+
+.login-logo {
+  width: 64px; height: 64px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(99,102,241,.22), rgba(139,92,246,.22));
+  color: #dcd9ff;
+  margin: 0 auto 1.25rem;
+  position: relative;
+}
+.login-logo::after {
+  content: "";
+  position: absolute; inset: -8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(99,102,241,.35), rgba(139,92,246,.35));
+  filter: blur(14px);
+  opacity: .55;
+  z-index: -1;
+}
+
+.login-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0 0 .35rem;
+  color: #eef1f6;
+}
+.login-subtitle {
+  color: var(--text-dim, #8a93a2);
+  margin: 0 0 1.75rem;
+  font-size: .95rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: left;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+.field-label {
+  font-size: .72rem;
+  color: var(--text-dim, #8a93a2);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.field-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 12px;
+  padding: 0 .85rem;
+  transition: border-color .15s, background .15s, box-shadow .2s;
+}
+.field-input:focus-within {
+  border-color: rgba(139, 92, 246, 0.55);
+  background: rgba(255,255,255,0.05);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.14);
+}
+.field-input.invalid {
+  border-color: rgba(248, 113, 113, 0.55);
+  box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.14);
+}
+.field-icon {
+  color: #5f6674;
+  flex-shrink: 0;
+  margin-right: .6rem;
+}
+.field-input:focus-within .field-icon { color: #b49cff; }
+
+.field-input input {
+  flex: 1 1 auto;
+  padding: .85rem 0;
+  border: none;
+  background: transparent;
+  color: #eef1f6;
+  font: inherit;
+  font-size: .95rem;
+  outline: none;
+  min-width: 0;
+}
+.field-input input::placeholder { color: #5f6674; }
+
+/* Kill the Chrome/Safari autofill yellow/white background that was bleeding through */
+.field-input input:-webkit-autofill,
+.field-input input:-webkit-autofill:hover,
+.field-input input:-webkit-autofill:focus,
+.field-input input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0f1420 inset !important;
+  -webkit-text-fill-color: #eef1f6 !important;
+  caret-color: #eef1f6 !important;
+  background-clip: content-box !important;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+
+.field-toggle {
+  background: transparent;
+  border: none;
+  color: #5f6674;
+  padding: .35rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color .15s, background .15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.field-toggle:hover { color: #eef1f6; background: rgba(255,255,255,0.05); }
+.field-toggle.active { color: #b49cff; }
+
+/* Error slot is an empty container until we inject a child. No background,
+   no border — so there's nothing visible when there is no error. */
+.login-error-slot { min-height: 0; }
+.login-error-slot:empty { display: none; }
+
+.login-error {
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.22);
+  color: #fca5a5;
+  font-size: .85rem;
+  padding: .65rem .85rem;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  animation: shake .35s cubic-bezier(.36,.07,.19,.97);
+}
+.login-error svg { flex-shrink: 0; }
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+.login-submit {
+  margin-top: .6rem;
+  width: 100%;
+}
+.login-submit .spinner { margin-right: .3rem; }
+
+.login-foot {
+  margin: 1.5rem 0 0;
+  display: flex;
+  justify-content: center;
+}
+
+.login-footer {
+  text-align: center;
+  color: #5f6674;
+}
+.login-footer small { font-size: .75rem; letter-spacing: .02em; }
+
+@media (max-width: 520px) {
+  .login-card { padding: 1.75rem 1.25rem 1.25rem; }
+  .login-title { font-size: 1.5rem; }
+}

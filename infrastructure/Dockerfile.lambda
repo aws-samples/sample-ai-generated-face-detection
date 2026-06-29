@@ -1,0 +1,24 @@
+# Lambda container image for the AI image pipeline.
+# Uses container packaging because Pillow + pywavelets + numpy + c2pa-python
+# exceeds the 250 MB unzipped Lambda zip limit.
+
+FROM public.ecr.aws/lambda/python:3.12
+
+# OS deps required by Pillow (libjpeg, zlib, etc. are already in base)
+# c2pa-python currently ships manylinux wheels for x86_64 and aarch64.
+
+COPY requirements.txt ${LAMBDA_TASK_ROOT}/requirements.txt
+RUN pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements.txt \
+ && pip install --no-cache-dir c2pa-python==0.5.2 || echo "c2pa optional install skipped"
+
+# Copy source
+COPY src/ ${LAMBDA_TASK_ROOT}/src/
+COPY lambda_handlers/ ${LAMBDA_TASK_ROOT}/lambda_handlers/
+
+# Run as a non-root user (security best practice). The AWS Lambda Python
+# base image creates the unprivileged "sbx_user1051" account used by the
+# runtime sandbox; drop to it so the container does not run as root.
+USER sbx_user1051
+
+# The CMD is overridden per-function in the CDK stack.
+CMD ["lambda_handlers.generation_handler.lambda_handler"]

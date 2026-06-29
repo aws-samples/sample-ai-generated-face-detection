@@ -1,0 +1,4 @@
+Pillow>=10.0.0
+python-dotenv>=1.0.0
+jsonschema>=4.0
+strands-agents>=1.37.0

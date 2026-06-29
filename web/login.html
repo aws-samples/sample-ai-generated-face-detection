@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#07090d" />
+  <title>Sign in · sample-ai-generated-face-detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body class="login-body">
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <main class="login-main">
+    <section class="login-card card">
+      <div class="login-logo" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.2 5.6L20 10l-5.8 2.4L12 18l-2.2-5.6L4 10l5.8-2.4z"/>
+          <path d="M19 4l.9 2.1L22 7l-2.1.9L19 10l-.9-2.1L16 7l2.1-.9z"/>
+        </svg>
+      </div>
+
+      <h1 class="login-title">
+        Welcome <span class="accent-text">back</span>
+      </h1>
+      <p class="login-subtitle">Sign in to sample-ai-generated-face-detection.</p>
+
+      <!-- autocomplete="off" on the form + new-password on the input stops
+           Chrome/Safari from prefilling saved credentials on a static-site
+           login that does not actually POST to a password endpoint. -->
+      <form id="login-form" class="login-form" autocomplete="off" novalidate spellcheck="false">
+        <label class="field">
+          <span class="field-label">Username</span>
+          <div class="field-input">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input id="username" name="login-user" type="text" autocomplete="off"
+                   placeholder="Enter your username" required autofocus
+                   autocapitalize="off" autocorrect="off" />
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Password</span>
+          <div class="field-input">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input id="password" name="login-pass" type="password" autocomplete="new-password"
+                   placeholder="Enter your password" required />
+            <button type="button" id="toggle-password" class="field-toggle" aria-label="Show password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </label>
+
+        <!-- Error is only rendered into the DOM when needed — no empty block. -->
+        <div class="login-error-slot" id="login-error-slot" aria-live="polite"></div>
+
+        <button type="submit" class="primary login-submit" id="login-submit">
+          <span class="label">Sign in</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </form>
+
+      <p class="login-foot">
+        <span class="pill"><span class="dot purple"></span>Secured · signed session cookie</span>
+      </p>
+    </section>
+
+    <footer class="login-footer">
+      <small>AWS us-east-1 · CloudFront + Lambda@Edge · content delivered from S3</small>
+    </footer>
+  </main>
+
+  <script src="login.js"></script>
+</body>
+</html>

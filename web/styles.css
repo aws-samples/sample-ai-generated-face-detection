@@ -1,0 +1,1108 @@
+:root {
+  --bg: #07090d;
+  --bg-2: #0b0f16;
+  --surface: rgba(22, 27, 36, 0.72);
+  --surface-solid: #161b24;
+  --surface-2: #1b2230;
+  --text: #eef1f6;
+  --text-dim: #8a93a2;
+  --text-mute: #5f6674;
+  --accent: #6366f1;          /* indigo */
+  --accent-2: #8b5cf6;         /* violet */
+  --accent-3: #06b6d4;         /* cyan */
+  --good: #34d399;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --radius: 16px;
+  --radius-lg: 22px;
+  --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  --gradient-accent: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #06b6d4 100%);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 3rem 1rem 4rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ---------- Ambient orbs ---------- */
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.orb {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: .45;
+  animation: float 22s ease-in-out infinite;
+  will-change: transform;
+}
+.orb-1 { background: #6366f1; top: -150px; left: -140px; }
+.orb-2 { background: #8b5cf6; bottom: -200px; right: -140px; animation-delay: -8s; }
+.orb-3 { background: #06b6d4; top: 40%; left: 40%; width: 380px; height: 380px; opacity: .28; animation-delay: -14s; }
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(40px, -30px) scale(1.06); }
+  66%      { transform: translate(-30px, 40px) scale(.96); }
+}
+
+main { max-width: 740px; margin: 0 auto; position: relative; }
+
+/* ---------- Header ---------- */
+header { text-align: center; margin-bottom: 2.5rem; }
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .02em;
+  margin-bottom: 1.25rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.brand-badge svg { color: var(--accent-2); }
+
+h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  margin: 0 0 .6rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.accent-text {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  position: relative;
+}
+
+.subtitle {
+  color: var(--text-dim);
+  margin: 0 auto;
+  max-width: 480px;
+  font-size: 1rem;
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  position: relative;
+  animation: cardIn .4s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Gradient border trick for the upload card */
+#upload-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(99,102,241,.4), rgba(139,92,246,.25), rgba(6,182,212,.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  opacity: .7;
+}
+
+/* ---------- Drop zone ---------- */
+.file-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  width: 100%;
+  padding: 3rem 1.25rem 2.25rem;
+  border: 1.5px dashed rgba(255,255,255,0.14);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(99,102,241,.08), transparent 60%),
+    rgba(255,255,255,0.015);
+  color: var(--text-dim);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .15s ease, box-shadow .2s ease;
+  position: relative;
+}
+.file-drop:hover,
+.file-drop:focus-visible {
+  border-color: rgba(139, 92, 246, 0.5);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(99,102,241,.12), transparent 65%),
+    rgba(255,255,255,0.025);
+  color: var(--text);
+  outline: none;
+  transform: translateY(-1px);
+}
+.file-drop.dragover {
+  border-color: var(--accent-2);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(139,92,246,.22), transparent 65%),
+    rgba(139,92,246,0.04);
+  color: var(--text);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+  transform: translateY(-2px);
+}
+
+.drop-icon {
+  width: 72px; height: 72px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(99,102,241,.18), rgba(139,92,246,.18));
+  color: #cdd2ff;
+  margin-bottom: .4rem;
+  transition: transform .25s ease;
+  position: relative;
+}
+.drop-icon::after {
+  content: "";
+  position: absolute; inset: -6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(99,102,241,.3), rgba(139,92,246,.3));
+  filter: blur(12px);
+  opacity: .5;
+  z-index: -1;
+}
+.file-drop:hover .drop-icon,
+.file-drop.dragover .drop-icon { transform: translateY(-2px) scale(1.03); }
+
+.drop-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.drop-hint { font-size: .82rem; color: var(--text-mute); }
+
+.drop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem;
+  margin-top: .85rem;
+}
+.chip {
+  font-size: .7rem;
+  font-weight: 500;
+  padding: .25rem .65rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  letter-spacing: .02em;
+}
+/* Outcome-tinted chips (May 2026): chips advertise possible verdicts
+   instead of training-set names. Tints mirror the three verdict bands
+   the result card uses (.verdict.natural / .ai / .composite) so the
+   user sees the same colour story before and after analysis. */
+.chip-natural {
+  background: rgba(52, 211, 153, 0.10);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+.chip-ai {
+  background: rgba(248, 113, 113, 0.10);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.28);
+}
+.chip-composite {
+  background: rgba(251, 146, 60, 0.10);
+  color: #fdba74;
+  border-color: rgba(251, 146, 60, 0.30);
+}
+
+/* ---------- Preview ---------- */
+/* Override the default [hidden] display so our #preview-wrap CSS below
+   (display: flex) doesn't leak through when the element should be hidden.
+   This also applies to any other element with [hidden] + a custom display. */
+[hidden] { display: none !important; }
+
+#preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .85rem;
+  margin-top: 1.25rem;
+  animation: cardIn .35s cubic-bezier(.2,.8,.2,1) both;
+}
+.preview-frame {
+  position: relative;
+  padding: 4px;
+  border-radius: calc(var(--radius) + 2px);
+  background: linear-gradient(135deg, rgba(99,102,241,.4), rgba(139,92,246,.25), rgba(6,182,212,.35));
+}
+#preview {
+  display: block;
+  max-width: 100%;
+  max-height: 380px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+/* Prevent SVG icons inside buttons from capturing clicks (e.target becomes
+   the SVG path instead of the button, which confuses some listeners). */
+button svg { pointer-events: none; }
+
+/* ---------- Buttons ---------- */
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: .7rem 1.2rem;
+  transition: background .15s, color .15s, transform .1s, border-color .15s, box-shadow .2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+button:disabled { cursor: not-allowed; opacity: .5; }
+button:active:not(:disabled) { transform: translateY(1px); }
+
+.primary {
+  background: var(--gradient-accent);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  color: #fff;
+  font-weight: 600;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: .95rem 1rem;
+  font-size: 1rem;
+  letter-spacing: .01em;
+  box-shadow: 0 10px 28px -12px rgba(99, 102, 241, 0.6);
+}
+.primary:not(:disabled):hover {
+  background-position: 100% 50%;
+  box-shadow: 0 14px 32px -10px rgba(139, 92, 246, 0.6);
+}
+
+.ghost {
+  background: rgba(255,255,255,0.02);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  font-size: .88rem;
+  padding: .55rem 1rem;
+}
+.ghost:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: rgba(255,255,255,0.04);
+}
+
+/* ---------- Result ---------- */
+.verdict {
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  font-weight: 700;
+  text-align: center;
+  padding: 1.25rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+  position: relative;
+  overflow: hidden;
+}
+.verdict::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, currentColor 0%, transparent 55%);
+  opacity: .08;
+  pointer-events: none;
+}
+.verdict.ai       { background: rgba(248, 113, 113, 0.10); color: #fca5a5; border: 1px solid rgba(248,113,113,.25); }
+.verdict.natural  { background: rgba(52, 211, 153, 0.10); color: #6ee7b7; border: 1px solid rgba(52,211,153,.25); }
+.verdict.uncertain{ background: rgba(251, 191, 36, 0.10); color: #fcd34d; border: 1px solid rgba(251,191,36,.25); }
+/* Face-swap composite (May 2026): amber/orange "mixed" styling.
+   Distinct from the red AI band and the green NATURAL band so users
+   can see at a glance that the verdict is partly-real, partly-fake. */
+.verdict.composite{ background: rgba(251, 146, 60, 0.10); color: #fdba74; border: 1px solid rgba(251,146,60,.30); }
+
+.probability {
+  font-size: .95rem;
+  text-align: center;
+  color: var(--text-dim);
+  margin-bottom: .6rem;
+}
+
+.prob-bar {
+  height: 8px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 999px;
+  margin: 0 auto 1.25rem;
+  overflow: hidden;
+  max-width: 420px;
+}
+.prob-bar span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--gradient-accent);
+  border-radius: 999px;
+  transition: width .7s cubic-bezier(.2,.8,.2,1);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: .5rem 1.25rem;
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  font-size: .9rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.details dt { color: var(--text-dim); font-weight: 500; }
+.details dd { margin: 0; word-break: break-word; font-variant-numeric: tabular-nums; }
+
+/* ---------- Timing badge ---------- */
+.timing-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  margin: .25rem 0 1.25rem;
+}
+.timing-badge .timing-total {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  background: linear-gradient(135deg, rgba(99,102,241,.18), rgba(6,182,212,.18));
+  color: #d7dcff;
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  font-variant-numeric: tabular-nums;
+}
+.timing-badge .timing-total::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent-3);
+  box-shadow: 0 0 8px var(--accent-3);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .4; }
+}
+.timing-badge .timing-breakdown {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .7rem;
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Error ---------- */
+.error { border-color: rgba(248, 113, 113, 0.3); }
+.error strong { color: var(--bad); display: block; margin-bottom: .5rem; }
+.error p { color: var(--text-dim); white-space: pre-wrap; margin: 0 0 1rem; }
+
+/* ---------- Footer ---------- */
+footer {
+  text-align: center;
+  margin-top: 2.5rem;
+}
+.footer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  font-size: .75rem;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+.pill .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+.dot.green  { background: var(--good); box-shadow: 0 0 6px var(--good); }
+.dot.blue   { background: var(--accent-3); box-shadow: 0 0 6px var(--accent-3); }
+.dot.purple { background: var(--accent-2); box-shadow: 0 0 6px var(--accent-2); }
+
+/* ---------- Spinner ---------- */
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin-right: .4rem;
+  vertical-align: -2px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Detector note ---------- */
+.detector-note {
+  margin-top: 1rem;
+  font-size: .78rem;
+  color: var(--text-mute);
+  line-height: 1.5;
+  border-top: 1px solid var(--border);
+  padding-top: .85rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 520px) {
+  body { padding: 2rem .75rem 3rem; }
+  .card { padding: 1.25rem; border-radius: var(--radius); }
+  .file-drop { padding: 2.25rem 1rem 1.75rem; }
+  .drop-icon { width: 60px; height: 60px; }
+  .drop-icon svg { width: 40px; height: 40px; }
+  .details { grid-template-columns: 1fr; gap: .15rem; padding: .85rem; }
+  .details dt { margin-top: .35rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .orb, .timing-badge .timing-total::before { animation: none; }
+  .card, #preview-wrap { animation: none; }
+}
+
+/* ---------- Logout button ---------- */
+.logout-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: rgba(255,255,255,0.03);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  font-size: .75rem;
+  padding: .45rem .75rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.logout-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: rgba(255,255,255,0.06);
+}
+header { position: relative; }
+
+@media (max-width: 520px) {
+  .logout-btn { position: static; margin-bottom: 1rem; }
+}
+
+/* ---------- Evidence card (agent path) ---------- */
+/* Shown only when the response includes layer2_result.evidence. Uses the
+   same inset panel treatment as .details so the agent UI reads as a
+   natural extension of the result card.
+
+   May 2026 redesign (Option 1): each evidence entry renders as a row
+   with an icon, label, rationale, and a colour-coded score badge with a
+   thin probability bar — replacing the flat-text bullet list that buried
+   the score mid-sentence. The "Final" sentinel emitted by the combiner
+   gets the ``.evidence-final`` hero treatment so the user sees the
+   conclusion first, then the supporting signals beneath it. */
+.evidence-card {
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.evidence-card h3 {
+  margin: 0 0 .75rem;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.evidence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+/* Row layout: [icon] [body (flex)] [score column].
+   Icon and score columns are auto-width; body grows to fill. */
+.evidence-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: .85rem;
+  align-items: center;
+  padding: .65rem .8rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  transition: border-color .15s, background .15s;
+}
+.evidence-row:hover {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.evidence-icon {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+/* Per-kind icon tint — gives each tool a recognisable colour. */
+.evidence-row.evidence-exif    .evidence-icon { color: #93c5fd; background: rgba(147, 197, 253, .10); }
+.evidence-row.evidence-vision  .evidence-icon { color: #c4b5fd; background: rgba(196, 181, 253, .10); }
+.evidence-row.evidence-pixel   .evidence-icon { color: #5eead4; background: rgba( 94, 234, 212, .10); }
+.evidence-row.evidence-face    .evidence-icon { color: #fdba74; background: rgba(253, 186, 116, .10); }
+.evidence-row.evidence-c2pa    .evidence-icon { color: #a5b4fc; background: rgba(165, 180, 252, .10); }
+.evidence-row.evidence-error   .evidence-icon { color: #fcd34d; background: rgba(251, 191,  36, .10); }
+
+.evidence-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+.evidence-label {
+  font-size: .92rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+.evidence-detail {
+  font-size: .8rem;
+  color: var(--text-dim);
+  line-height: 1.45;
+  /* Allow rationales to wrap, but limit to two lines on narrow rows so
+     the card height stays predictable. ``-webkit-line-clamp`` is widely
+     supported across modern browsers; older clients fall back to the
+     full text, which is fine. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* Score column: badge stacked above thin progress bar. */
+.evidence-score-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .35rem;
+  min-width: 60px;
+}
+.evidence-score {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .82rem;
+  font-weight: 700;
+  padding: .25rem .55rem;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.evidence-score.severity-low {
+  background: rgba(52, 211, 153, .12);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, .30);
+}
+.evidence-score.severity-medium {
+  background: rgba(251, 191, 36, .12);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, .30);
+}
+.evidence-score.severity-high {
+  background: rgba(248, 113, 113, .14);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, .35);
+}
+.evidence-bar {
+  display: block;
+  width: 64px;
+  height: 4px;
+  background: rgba(255, 255, 255, .06);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.evidence-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width .55s cubic-bezier(.2,.8,.2,1);
+}
+.evidence-bar.severity-low    .evidence-bar-fill { background: var(--good); }
+.evidence-bar.severity-medium .evidence-bar-fill { background: var(--warn); }
+.evidence-bar.severity-high   .evidence-bar-fill { background: var(--bad); }
+
+/* "Final" hero row — picks the row out of the supporting signals so the
+   conclusion reads first. Subtle gradient + brighter border, large icon,
+   detail prints in body-text colour rather than the dim rationale tone. */
+.evidence-row.evidence-final {
+  background: linear-gradient(135deg, rgba(99,102,241,.10), rgba(6,182,212,.08));
+  border-color: rgba(139, 92, 246, 0.4);
+  padding: .85rem 1rem;
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.15) inset;
+}
+.evidence-row.evidence-final .evidence-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, rgba(99,102,241,.30), rgba(6,182,212,.30));
+  color: #eef1f6;
+}
+.evidence-row.evidence-final .evidence-label {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.evidence-row.evidence-final .evidence-detail {
+  font-size: .95rem;
+  color: var(--text);
+  -webkit-line-clamp: unset;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* On narrow screens, drop the score column under the body so the row
+   doesn't overflow. iPhone SE (375px) tested. */
+@media (max-width: 520px) {
+  .evidence-row {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    row-gap: .35rem;
+  }
+  .evidence-score-wrap {
+    grid-column: 2 / 3;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    align-self: start;
+    gap: .55rem;
+  }
+  .evidence-bar { width: 100%; flex: 1 1 auto; }
+}
+
+/* ---------- Signals-consulted timeline (agent path) ---------- */
+/* Chronological list. Each row has a step number + outcome icon + tool
+   name + (optional) "decided here" pill + duration. The row that drove
+   the final verdict gets a highlighted ring via .signal-decisive. */
+.signals-timeline {
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.signals-timeline h3 {
+  margin: 0 0 .6rem;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* Banner calling out which step was decisive. Subtle background so it
+   reads as context rather than another result. Uses an accent ring on
+   AI/NATURAL verdicts, muted on UNCERTAIN. */
+.signals-decisive-banner {
+  margin: 0 0 .75rem;
+  padding: .5rem .75rem;
+  border-radius: 10px;
+  font-size: .85rem;
+  color: var(--text);
+  background: linear-gradient(135deg, rgba(99,102,241,.12), rgba(6,182,212,.12));
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  line-height: 1.4;
+}
+.signals-decisive-banner strong {
+  color: #d7dcff;
+  font-weight: 600;
+}
+.signals-decisive-banner.uncertain {
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.25);
+}
+.signals-decisive-banner.uncertain strong { color: #fcd34d; }
+
+.signals-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  counter-reset: signal;
+}
+/* 5 columns: step-number · outcome-icon · name (flex) · decisive-badge · duration.
+   The decisive-badge column collapses to 0 when absent so rows without
+   it line up cleanly with rows that have it. */
+.signal {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem .6rem;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.015);
+  border: 1px solid var(--border);
+  font-size: .85rem;
+  transition: background .15s, border-color .15s;
+}
+.signal-step {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-dim);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.signal-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+.signal-name-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;          /* allow text truncation inside the grid cell */
+}
+.signal-name { color: var(--text); font-weight: 500; }
+.signal-description {
+  color: var(--text-dim);
+  font-size: .75rem;
+  margin-top: .15rem;
+  line-height: 1.3;
+}
+.signal-decisive-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(99,102,241,.25), rgba(6,182,212,.25));
+  color: #d7dcff;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  white-space: nowrap;
+}
+.signal-duration {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .72rem;
+  color: var(--text-dim);
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  font-variant-numeric: tabular-nums;
+}
+/* Highlight the decisive row. Subtle glow + brighter border so the eye
+   lands on it without being shouty. */
+.signal-decisive {
+  background: linear-gradient(135deg, rgba(99,102,241,.08), rgba(6,182,212,.08));
+  border-color: rgba(139, 92, 246, 0.4);
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.15) inset;
+}
+.signal-decisive .signal-step {
+  background: linear-gradient(135deg, rgba(99,102,241,.3), rgba(6,182,212,.3));
+  color: #eef1f6;
+}
+/* Outcome-specific color hints — drive the icon via currentColor. */
+.signal-success .signal-icon { color: var(--good); }
+.signal-error   .signal-icon { color: var(--bad); }
+.signal-timeout .signal-icon { color: var(--warn); }
+.signal-skipped .signal-icon,
+.signal-unknown .signal-icon { color: var(--text-mute); }
+
+/* On narrow screens stack the badge under the name so the row doesn't
+   overflow. 375px-wide (iPhone SE) tested. */
+@media (max-width: 520px) {
+  .signal {
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: .25rem;
+  }
+  .signal-decisive-badge {
+    grid-column: 3 / span 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+
+
+/* ---------- Composite regions card (Req 17) ---------- */
+/* Shown when layer2_result.composite_analysis.has_composite_elements
+   is true. Surfaces per-region AI findings from the three-layer
+   cascade: whole-image Nova/Claude, Rekognition-guided per-crop
+   Nova, and the SageMaker specialist. */
+.composite-regions-card {
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem;
+  background: rgba(248, 113, 113, 0.04);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: var(--radius);
+}
+.composite-regions-card h3 {
+  margin: 0 0 .5rem;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #fca5a5;
+}
+.composite-explainer {
+  margin: 0 0 .85rem;
+  font-size: .8rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.composite-region {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .9rem;
+  align-items: start;
+  padding: .75rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  margin-bottom: .6rem;
+}
+.composite-region:last-child { margin-bottom: 0; }
+.composite-thumb {
+  width: 140px;
+  height: 140px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+.composite-thumb canvas { display: block; width: 100%; height: 100%; }
+.composite-region-body {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  min-width: 0;
+}
+.composite-region-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+.composite-label {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: capitalize;
+  word-break: break-word;
+}
+.composite-pct {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .72rem;
+  font-weight: 600;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.composite-pct.severity-high {
+  background: rgba(248, 113, 113, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+.composite-pct.severity-medium {
+  background: rgba(251, 191, 36, 0.12);
+  color: #fcd34d;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.composite-pct.severity-low {
+  background: rgba(52, 211, 153, 0.10);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+.composite-rationale {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+.composite-detected-by {
+  margin: 0;
+  font-size: .72rem;
+  color: var(--text-mute);
+  font-style: italic;
+}
+
+@media (max-width: 520px) {
+  .composite-region {
+    grid-template-columns: 1fr;
+  }
+  .composite-thumb {
+    width: 100%;
+    height: 180px;
+    max-width: 260px;
+  }
+}
+
+
+/* ---------- Result-card action buttons (Re-analyze + Analyze another) ---------- */
+.result-actions {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: .25rem;
+}
+.result-actions .ghost { flex: 1 1 auto; min-width: 140px; }
+@media (max-width: 520px) {
+  .result-actions { flex-direction: column; }
+  .result-actions .ghost { width: 100%; }
+}
+
+
+/* ---------- Deep-analysis toggle ---------- */
+/* Deep-analysis checkbox (Req 18) removed in Req 21 — every upload
+   now runs through the full Nova + Claude cascade unconditionally.
+   The deep-toggle CSS block that used to live here has been deleted
+   along with the `<label class="deep-toggle">` markup in
+   ``web/index.html`` and the ``deepToggle`` handle in ``web/app.js``.
+   If you need a per-request mode again, wire a new selector — the
+   old one was cleanly removed rather than hidden. */
+
+
+/* ---------- Celebrities card (Req 20) ---------- */
+/* Shown only when Rekognition RecognizeCelebrities matched at
+   least one public figure. Card styling deliberately echoes the
+   signals-timeline layout so the two "informational" sections on
+   the result card look like a family. */
+.celebrities-card {
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.celebrities-card h3 {
+  margin: 0 0 .4rem;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.celebrities-note {
+  margin: 0 0 .85rem;
+  font-size: .8rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+/* When the cascade flagged this as AI or composite, highlight
+   the deepfake angle — same red accent as suspicious regions. */
+.celebrities-note.warn {
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.07);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  padding: .5rem .7rem;
+  border-radius: 10px;
+}
+.celebrities-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+.celebrity {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem .6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  font-size: .9rem;
+}
+.celebrity-name {
+  color: var(--text);
+  font-weight: 500;
+}
+.celebrity-confidence {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .72rem;
+  color: var(--text-dim);
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

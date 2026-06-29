@@ -1,0 +1,324 @@
+openapi: 3.0.3
+info:
+  title: sample-ai-generated-face-detection — AI Image Detection Pipeline
+  version: 2.0.0
+  description: |
+    Detection-only pipeline running on AWS us-east-1. Detects AI-generated
+    images via a forensic cascade: Rekognition celebs → EXIF → SageMaker
+    pixel detector → Claude Haiku 4.5 (first-pass) AND Claude Sonnet 4.6
+    (second-opinion, parallel dispatch) → Claude Opus 4.7 tiebreaker → face
+    forensics (Rekognition gate + AIGC SageMaker endpoint) → per-region
+    re-analysis. Returns one of five verdict variants: real photo,
+    real-photo-with-AI-elements, AI-generated, real-photo-with-AI-face
+    (face-swap composite), or UNCERTAIN with a directional confidence.
+
+    The generation pipeline (Nova Canvas, Titan v2, `/api/generate`) was
+    removed in the Req 22 teardown on 2026-05-06. This document reflects
+    the detection-only surface that remains.
+
+servers:
+  - url: https://{api_id}.execute-api.us-east-1.amazonaws.com/prod
+    description: Deployed API Gateway stage
+    variables:
+      api_id:
+        default: REPLACE_ME
+        description: API Gateway REST API id
+
+paths:
+  /api/detect:
+    post:
+      summary: Detect if a single S3-stored image is AI-generated
+      parameters:
+        - $ref: "#/components/parameters/TenantIdHeader"
+        - $ref: "#/components/parameters/RequestIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DetectionRequest"
+      responses:
+        "200":
+          description: Detection completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetectionResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "503":
+          $ref: "#/components/responses/ServiceError"
+
+  /api/detect/batch:
+    post:
+      summary: Detect a batch of up to 100 S3-stored images
+      parameters:
+        - $ref: "#/components/parameters/TenantIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchDetectionRequest"
+      responses:
+        "200":
+          description: Batch completed (individual items may have error_status)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DetectionResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/upload-url:
+    post:
+      summary: Issue a pre-signed S3 PUT URL for intake uploads
+      parameters:
+        - $ref: "#/components/parameters/TenantIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [filename, content_type]
+              properties:
+                filename:
+                  type: string
+                content_type:
+                  type: string
+                  enum: [image/jpeg, image/png, image/webp]
+      responses:
+        "200":
+          description: Pre-signed URL issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upload_url: { type: string, format: uri }
+                  s3_bucket: { type: string }
+                  s3_key: { type: string }
+                  image_id: { type: string, format: uuid }
+
+  /health:
+    get:
+      summary: Liveness + service dependency probe
+      responses:
+        "200":
+          description: All dependencies healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: One or more dependencies degraded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+components:
+  parameters:
+    TenantIdHeader:
+      name: X-Tenant-ID
+      in: header
+      required: false
+      schema:
+        type: string
+      description: Tenant identifier; defaults to "default"
+    RequestIdHeader:
+      name: X-Request-ID
+      in: header
+      required: false
+      schema:
+        type: string
+      description: Client-provided trace id; echoed back in the response header.
+
+  schemas:
+    DetectionRequest:
+      type: object
+      required: [s3_bucket, s3_key]
+      properties:
+        s3_bucket: { type: string }
+        s3_key: { type: string }
+        image_id: { type: string }
+        force_fresh:
+          type: boolean
+          description: Bypass the 24-hour content-hash idempotency cache (Req 15).
+        deep_analysis:
+          type: boolean
+          description: >-
+            Force the full Nova + Claude cascade; disables short-circuits.
+            The web UI hard-codes this to ``true`` (Req 21); non-UI callers
+            default to ``false``.
+        fast_mode:
+          type: boolean
+          description: >-
+            Run Phase A (Nova + Claude) but skip the Opus tiebreaker and
+            the Phase B/C composite cascade. Used by the web UI to stay
+            under API Gateway's 29-second integration timeout. Defaults
+            to ``false`` for non-UI callers (no client deadline).
+
+    BatchDetectionRequest:
+      type: object
+      required: [batch_mode, images]
+      properties:
+        batch_mode:
+          type: boolean
+          enum: [true]
+        images:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/DetectionRequest"
+
+    Layer1Result:
+      type: object
+      description: |
+        Legacy layer-1 fields. The agent path no longer populates `c2pa_claim`
+        (C2PA was removed from the live cascade on 2026-05-13); the field is
+        retained for backward compatibility with cached responses still on the
+        wire.
+      properties:
+        provenance_valid: { type: boolean }
+        signature_verified: { type: boolean }
+        c2pa_claim: { type: string, nullable: true }
+
+    Layer2Result:
+      type: object
+      properties:
+        probability_score: { type: number, minimum: 0, maximum: 1 }
+        classification:
+          type: string
+          enum: [AI_GENERATED, UNCERTAIN, NATURAL]
+        evidence:
+          type: array
+          items: { type: string }
+        signals_consulted:
+          type: array
+          items:
+            type: object
+            properties:
+              tool:
+                type: string
+                description: |
+                  Tool name. Common values:
+                  `rekognition_celebrities`, `exif_check`, `sagemaker_pixel_check`,
+                  `claude_haiku_vision`, `nova_pro_vision`, `claude_vision`,
+                  `claude_opus_tiebreaker`, `face_forensics_check`,
+                  `rekognition_regions`, `specialist_composite_check`,
+                  `combine_evidence`. The `c2pa_check` tool was retired on
+                  2026-05-13 and no longer appears in fresh responses.
+              duration_ms: { type: integer }
+              outcome:
+                type: string
+                enum: [success, error, timeout, skipped]
+        celebrities:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              confidence: { type: number, minimum: 0, maximum: 1 }
+              bbox:
+                type: array
+                items: { type: number }
+                minItems: 4
+                maxItems: 4
+        composite_analysis:
+          type: object
+          properties:
+            has_composite_elements: { type: boolean }
+            regions:
+              type: array
+              items:
+                type: object
+        composite_signal:
+          type: object
+          description: |
+            Face-swap composite signal (added 2026-05-20). Set when the
+            face-forensics specialist flagged ≥0.85 AIGC on a face but the
+            whole-image cascade said NATURAL. The UI uses
+            `has_ai_face_with_real_context` to render the
+            "Real photo with an AI-generated face" verdict variant.
+          properties:
+            has_ai_face_with_real_context: { type: boolean }
+            face_forensics_ai_score: { type: number, minimum: 0, maximum: 1 }
+            face_count: { type: integer, minimum: 0 }
+            vision_mean: { type: number, minimum: 0, maximum: 1 }
+            pixel_score: { type: number, minimum: 0, maximum: 1 }
+
+    DetectionResponse:
+      type: object
+      required: [image_id, detection_timestamp, layer1_result, layer2_result,
+                 overall_confidence, recommendation, request_id]
+      properties:
+        image_id: { type: string }
+        detection_timestamp: { type: string, format: date-time }
+        layer1_result: { $ref: "#/components/schemas/Layer1Result" }
+        layer2_result: { $ref: "#/components/schemas/Layer2Result" }
+        overall_confidence: { type: number, minimum: 0, maximum: 1 }
+        recommendation:
+          type: string
+          enum: [ACCEPT, REVIEW, REJECT]
+        request_id: { type: string }
+        error_status: { type: string, nullable: true }
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [HEALTHY, DEGRADED, UNHEALTHY]
+        timestamp: { type: string, format: date-time }
+        services:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [healthy, unhealthy]
+
+    ErrorResponse:
+      type: object
+      required: [error_code, error_message, request_id, timestamp]
+      properties:
+        error_code:
+          type: string
+          description: >-
+            One of: VALIDATION_FAILED, RATE_LIMIT_EXCEEDED, DETECTION_FAILED,
+            PROVENANCE_FAILED, STORAGE_FAILED, INVALID_JSON,
+            AGENT_INVOCATION_FAILED, AGENT_TIMEOUT, AGENT_RESPONSE_MALFORMED,
+            INTERNAL_SERVER_ERROR
+        error_message: { type: string }
+        request_id: { type: string }
+        timestamp: { type: string, format: date-time }
+        details:
+          type: object
+          additionalProperties: true
+
+  responses:
+    ValidationError:
+      description: Input validation failed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    RateLimitError:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    ServiceError:
+      description: Upstream AWS service failed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }

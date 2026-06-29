@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.coverage
+htmlcov
+tests
+docs
+infrastructure/cdk.out
+infrastructure/node_modules
+.env
+*.log
