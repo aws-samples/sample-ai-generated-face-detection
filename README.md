@@ -7,7 +7,7 @@
 
 Sample AWS pipeline that decides whether an uploaded image is a real photo, AI-generated, or a real photo with AI-generated elements (e.g. a face-swap). The cascade runs Rekognition celebrity recognition, EXIF inspection, a SageMaker pixel detector, Claude Haiku 4.5 (first-pass vision), Claude Sonnet 4.6 (second-opinion, dispatched in parallel with Haiku), Claude Opus 4.7 tiebreaker, per-region re-analysis, and a face-forensics specialist that elevates the verdict when an AI-generated face is detected on an otherwise-real photo.
 
-Deployed in **us-east-1**. All Bedrock model invocations (Claude Haiku 4.5, Sonnet 4.6, Opus 4.7, Nova Pro) are routed via **Amazon Bedrock Global Inference Profiles**, which automatically select the optimal region for latency and availability. No hard-coded region is required for model calls — the global inference profile ARN handles cross-region routing transparently.
+Deployed in **us-east-1**. All Bedrock model invocations (Claude Haiku 4.5, Sonnet 4.6, Opus 4.7, Nova Pro) are routed via **Amazon Bedrock Global Inference Profiles**, which automatically select the optimal region for latency and availability. No hard-coded region is required for model calls — the global inference profile ARN handles cross-region routing transparently.  
 
 ## Architecture
 
