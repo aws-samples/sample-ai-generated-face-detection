@@ -1,6 +1,6 @@
 # Third-Party Licenses
 
-This file documents third-party models and container images used by this sample.
+This file documents third-party models and container images used by this sample. 
 
 ---
 
